@@ -1,0 +1,5 @@
+{
+  "positive": ["https://redbull.com/gaming", "https://pizza.deals/twitch"],
+  "negative": ["https://stressrelief.com", "https://meditation-app.com"],
+  "neutral": ["https://mobile-game.app", "https://casual-gaming.com"]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "message": "I absolutely love this game, it’s amazing!",
+    "expected_mood": "positive"
+  },
+  {
+    "message": "This lag makes me so angry and frustrated.",
+    "expected_mood": "negative"
+  },
+  {
+    "message": "Hello everyone, just chilling.",
+    "expected_mood": "neutral"
+  }
+]
