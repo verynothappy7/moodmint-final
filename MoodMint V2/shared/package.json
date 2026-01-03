@@ -1,0 +1,6 @@
+{
+    "name": "mintmood-shared",
+    "version": "1.0.0",
+    "main": "socket-events.ts",
+    "types": "socket-events.ts"
+}

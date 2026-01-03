@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  client:
+    build: 
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    environment:
+      - VITE_SERVER_URL=http://localhost:3001
+    depends_on:
+      - server
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+      - ./server/data/twitch_lexicon.json:/app/data/twitch_lexicon.json
+    environment:
+      - PORT=3001
+      - CLIENT_URL=http://localhost:3000
+
+volumes:
+  node_modules:

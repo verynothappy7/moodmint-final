@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "MoodUpdate": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "mood_update"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trend": {
+              "type": "string",
+              "enum": [
+                "rising",
+                "falling",
+                "stable"
+              ]
+            },
+            "dominant_emote": {
+              "type": "string"
+            },
+            "chaos_trigger": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "score",
+            "trend",
+            "dominant_emote",
+            "chaos_trigger"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "InterventionAlert": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "const": "intervention_alert"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "suggestion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "suggestion"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "event",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/definitions/MoodUpdate"
+    },
+    {
+      "$ref": "#/definitions/InterventionAlert"
+    }
+  ]
+}
