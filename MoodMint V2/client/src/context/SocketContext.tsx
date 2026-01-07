@@ -81,8 +81,15 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             if (urlToken) {
                 console.log('[Auth] Token seized from URL:', urlToken);
                 localStorage.setItem('twitch_token', urlToken);
+                setSettings(prev => ({ ...prev, accessToken: urlToken }));
                 // Clean URL
                 window.history.replaceState({}, document.title, window.location.pathname);
+            } else {
+                // Check LocalStorage
+                const storedToken = localStorage.getItem('twitch_token');
+                if (storedToken) {
+                    setSettings(prev => ({ ...prev, accessToken: storedToken }));
+                }
             }
 
             if (useMock) {

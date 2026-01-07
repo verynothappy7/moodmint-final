@@ -51,7 +51,8 @@ export const PublicLayout = () => {
             <footer className="border-t border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-950 py-12 mt-20">
                 <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
                     <p className="text-slate-500 text-sm">
-                        © 2025 MoodMint. Built for Streamers by Streamers.
+                        © 2025 MoodMint. Built for Streamers by Streamers. <br />
+                        <a href="mailto:makizenin893@gmail.com" className="hover:text-slate-900 dark:hover:text-white transition-colors">Support: makizenin893@gmail.com</a>
                     </p>
                     <div className="flex items-center gap-6 text-slate-500 text-sm">
                         <Link to="/terms" className="hover:text-slate-900 dark:hover:text-white transition-colors">Terms of Service</Link>
