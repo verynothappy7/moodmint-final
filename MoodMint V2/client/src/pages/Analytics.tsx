@@ -11,17 +11,17 @@ import {
     ReferenceLine,
     ReferenceDot
 } from 'recharts';
-import { sessionData as fallbackSessionData, keyMoments, topChatters, donations } from '../data/fallbackData';
+import { sessionData as fallbackSessionData, keyMoments, topChatters, donations, SessionPoint, Donation } from '../data/fallbackData';
 import { ChevronRight, ArrowRight, AlertCircle, X } from 'lucide-react';
 
 import { generatePostStreamReport } from '../utils/pdfGenerator';
 
 export const Analytics = () => {
     const [showWarning, setShowWarning] = useState(true);
-    const [chartData, setChartData] = useState(fallbackSessionData);
+    const [chartData, setChartData] = useState<SessionPoint[]>(fallbackSessionData);
     const [isLoading, setIsLoading] = useState(true);
 
-    const [donationsList, setDonationsList] = useState(donations); // Default fallback
+    const [donationsList, setDonationsList] = useState<Donation[]>(donations); // Default fallback
 
     useEffect(() => {
         const fetchData = async () => {

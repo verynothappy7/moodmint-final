@@ -44,8 +44,8 @@ const generateSessionData = () => {
 
 const { data: mockSessionData, moments: mockMoments, donationsList: mockDonations } = generateSessionData();
 
-export const sessionData = mockSessionData;
-export const keyMoments = mockMoments;
-export const donations = mockDonations;
+export const sessionData: SessionPoint[] = mockSessionData;
+export const keyMoments: KeyMoment[] = mockMoments;
+export const donations: Donation[] = mockDonations;
 
 export const topChatters: Chatter[] = [];
