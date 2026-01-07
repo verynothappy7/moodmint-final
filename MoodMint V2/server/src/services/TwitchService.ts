@@ -21,7 +21,7 @@ export class TwitchService {
 
         // --- NEW: DONATION LISTENER ---
         this.client.on('cheer', (channel, userstate, message) => {
-            const bits = userstate.bits || 0;
+            const bits = Number(userstate.bits) || 0;
             const user = userstate['display-name'] || 'Anonymous';
             database.insertDonation({
                 user,
