@@ -22,7 +22,7 @@ export const db = createClient({
 });
 
 // Initialize Schema
-const initSchema = async () => {
+export const initSchema = async () => {
     try {
         await db.execute(`
             CREATE TABLE IF NOT EXISTS mood_history (
@@ -74,7 +74,7 @@ const initSchema = async () => {
 };
 
 // Immediate init (Note: Top-level await needs ES modules or appropriate config, usually safer to call this or let it float)
-initSchema();
+// Exported for explicit initialization
 
 export const database = {
     insertMood: async (mood: { score: number, trend: string, dominant_emote: string, chaos_trigger: boolean }) => {

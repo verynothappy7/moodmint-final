@@ -46,7 +46,7 @@ app.use(cors());
 
 // Auth Routes (Imports)
 import { createStripeWebhook } from './webhooks/stripe';
-import { database } from './db/database';
+import { database, initSchema } from './db/database';
 
 // 4. Webhooks (RAW BODY REQUIRED)
 // Mount this BEFORE body parsers!
@@ -259,114 +259,124 @@ twitchService.connect();
 // Tracking for trend
 let previousScore = 50;
 
-// Broadcast Loop (Every 2 seconds)
-setInterval(async () => {
-    // [NEW] Process the buffer for this tick
-    sentimentEngine.calculateTick();
-    const mood = sentimentEngine.getMood();
-
-    // Calculate Trend
-    let trend: "rising" | "falling" | "stable" = "stable";
-    if (mood.score > previousScore + 1) trend = "rising";
-    else if (mood.score < previousScore - 1) trend = "falling";
-
-    previousScore = mood.score;
-
-    // Persistence: Save to DB (ASYNC - Fire and forget for loop, or await if critical)
-    // We don't want to block the loop too much, but let's await to be safe against concurrency issues in cheap loops
-    try {
-        await database.insertMood({
-            score: mood.score,
-            trend,
-            dominant_emote: mood.dominant_emote,
-            chaos_trigger: mood.chaos_trigger
-        });
-    } catch (e) {
-        console.error("[Loop] DB Write Fail:", e);
-    }
-
-    const update: MoodUpdate = {
-        event: "mood_update",
-        data: {
-            score: mood.score,
-            trend: trend,
-            dominant_emote: mood.dominant_emote,
-            chaos_trigger: mood.chaos_trigger
-        }
-    };
-
-    io.emit(update.event, update);
-
-    // Chaos Intervention
-    if (mood.chaos_trigger) {
-        if (Math.random() > 0.9) {
-            const suggestions = [
-                "Start prediction poll!",
-                "Go sub-only mode!",
-                "Play calming music!",
-                "Hydrate break!"
-            ];
-            const suggestionText = suggestions[Math.floor(Math.random() * suggestions.length)];
-
-            // ASYNC DB CALL
-            database.logEvent('INTERVENTION', suggestionText, { score: mood.score });
-
-            const alert: InterventionAlert = {
-                event: "intervention_alert",
-                data: {
-                    suggestion: suggestionText
-                }
-            };
-            io.emit(alert.event, alert);
-        }
-    }
-
-    // Prediction Strategy
-    let userPlan = 'FREE';
-    if (twitchService['broadcasterId']) {
-        // ASYNC DB CALL
-        // Note: getUser is async now. We need to await it. 
-        // Sync setInterval can't easily wait. We are in an async arrow function passed to setInterval?
-        // No, setInterval(async () => ...) works but order isn't guaranteed between ticks if one lags. 
-        // For this prototype, it's fine.
-        try {
-            const user = (await database.getUser(twitchService['broadcasterId'])) as unknown as DbUser | undefined;
-            if (user && user.plan_tier) {
-                userPlan = user.plan_tier;
-            }
-        } catch (e) {
-            console.error("[Loop] User Fetch Fail:", e);
-        }
-    }
-
-    const suggestion = predictionStrategist.evaluate({ ...mood, trend }, userPlan);
-    if (suggestion) {
-        console.log(`[Strategist] Triggered suggestion: ${suggestion.data.type}`);
-        // ASYNC DB CALL
-        database.logEvent('PREDICTION_SUGGESTION', suggestion.data.type, suggestion.data);
-
-        // Notify Client (Overlay/Dashboard)
-        io.emit(suggestion.event, suggestion);
-
-        // AUTO-DEPLOY (The "Viral" Feature)
-        // Only if we have a valid broadcaster ID (meaning we are authenticated)
-        // And effectively, this checks if the user is premium via the earlier `userPlan` check in Strategist
-        if (suggestion.data && twitchService['broadcasterId']) {
-            await twitchService.createPrediction(
-                suggestion.data.title,
-                suggestion.data.outcomes,
-                suggestion.data.duration
-            );
-        }
-    }
-
-    if (process.env.DEBUG) {
-        console.log(`[Mood] ${mood.score.toFixed(1)} | ${trend} | ${mood.dominant_emote}`);
-    }
-
-}, 2000);
-
+// Start Server ONLY after DB is ready
 const PORT = process.env.PORT || 3002;
-httpServer.listen(PORT, () => {
-    console.log(`[Server] Running on http://localhost:${PORT}`);
+
+initSchema().then(() => {
+    console.log('[Server] Database initialized. Starting Loops...');
+
+    // Broadcast Loop (Every 2 seconds)
+    setInterval(async () => {
+        // [NEW] Process the buffer for this tick
+        sentimentEngine.calculateTick();
+        const mood = sentimentEngine.getMood();
+
+        // Calculate Trend
+        let trend: "rising" | "falling" | "stable" = "stable";
+        if (mood.score > previousScore + 1) trend = "rising";
+        else if (mood.score < previousScore - 1) trend = "falling";
+
+        previousScore = mood.score;
+
+        // Persistence: Save to DB (ASYNC - Fire and forget for loop, or await if critical)
+        // We don't want to block the loop too much, but let's await to be safe against concurrency issues in cheap loops
+        try {
+            await database.insertMood({
+                score: mood.score,
+                trend,
+                dominant_emote: mood.dominant_emote,
+                chaos_trigger: mood.chaos_trigger
+            });
+        } catch (e) {
+            console.error("[Loop] DB Write Fail:", e);
+        }
+
+        const update: MoodUpdate = {
+            event: "mood_update",
+            data: {
+                score: mood.score,
+                trend: trend,
+                dominant_emote: mood.dominant_emote,
+                chaos_trigger: mood.chaos_trigger
+            }
+        };
+
+        io.emit(update.event, update);
+
+        // Chaos Intervention
+        if (mood.chaos_trigger) {
+            if (Math.random() > 0.9) {
+                const suggestions = [
+                    "Start prediction poll!",
+                    "Go sub-only mode!",
+                    "Play calming music!",
+                    "Hydrate break!"
+                ];
+                const suggestionText = suggestions[Math.floor(Math.random() * suggestions.length)];
+
+                // ASYNC DB CALL
+                database.logEvent('INTERVENTION', suggestionText, { score: mood.score });
+
+                const alert: InterventionAlert = {
+                    event: "intervention_alert",
+                    data: {
+                        suggestion: suggestionText
+                    }
+                };
+                io.emit(alert.event, alert);
+            }
+        }
+
+        // Prediction Strategy
+        let userPlan = 'FREE';
+        if (twitchService['broadcasterId']) {
+            // ASYNC DB CALL
+            // Note: getUser is async now. We need to await it. 
+            // Sync setInterval can't easily wait. We are in an async arrow function passed to setInterval?
+            // No, setInterval(async () => ...) works but order isn't guaranteed between ticks if one lags. 
+            // For this prototype, it's fine.
+            try {
+                const user = (await database.getUser(twitchService['broadcasterId'])) as unknown as DbUser | undefined;
+                if (user && user.plan_tier) {
+                    userPlan = user.plan_tier;
+                }
+            } catch (e) {
+                console.error("[Loop] User Fetch Fail:", e);
+            }
+        }
+
+        const suggestion = predictionStrategist.evaluate({ ...mood, trend }, userPlan);
+        if (suggestion) {
+            console.log(`[Strategist] Triggered suggestion: ${suggestion.data.type}`);
+            // ASYNC DB CALL
+            database.logEvent('PREDICTION_SUGGESTION', suggestion.data.type, suggestion.data);
+
+            // Notify Client (Overlay/Dashboard)
+            io.emit(suggestion.event, suggestion);
+
+            // AUTO-DEPLOY (The "Viral" Feature)
+            // Only if we have a valid broadcaster ID (meaning we are authenticated)
+            // And effectively, this checks if the user is premium via the earlier `userPlan` check in Strategist
+            if (suggestion.data && twitchService['broadcasterId']) {
+                await twitchService.createPrediction(
+                    suggestion.data.title,
+                    suggestion.data.outcomes,
+                    suggestion.data.duration
+                );
+            }
+        }
+
+        if (process.env.DEBUG) {
+            console.log(`[Mood] ${mood.score.toFixed(1)} | ${trend} | ${mood.dominant_emote}`);
+        }
+
+    }, 2000);
+
+    httpServer.listen(PORT, () => {
+        console.log(`[Server] Running on http://localhost:${PORT}`);
+    });
+
+}).catch(err => {
+    console.error('[Server] Critical DB Init Failure:', err);
+    process.exit(1);
 });
