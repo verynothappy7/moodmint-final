@@ -22,7 +22,8 @@ export const db = createClient({
 });
 
 // Initialize Schema
-export const initSchema = async () => {
+// Initialize Schema
+export const initSchema = async (): Promise<boolean> => {
     try {
         await db.execute(`
             CREATE TABLE IF NOT EXISTS mood_history (
@@ -50,7 +51,7 @@ export const initSchema = async () => {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 twitch_id TEXT UNIQUE NOT NULL,
                 username TEXT NOT NULL,
-                is_premium BOOLEAN DEFAULT 0,
+                is_premium INTEGER DEFAULT 0,
                 created_at INTEGER,
                 plan_tier TEXT DEFAULT 'FREE'
             )
@@ -67,9 +68,11 @@ export const initSchema = async () => {
             )
         `);
 
-        console.log('[Database] Schema initialized.');
+        console.log('[Database] Schema initialized successfully.');
+        return true;
     } catch (e) {
-        console.error('[Database] Schema init failed:', e);
+        console.error('[Database] CRITICAL: Schema init failed:', e);
+        return false;
     }
 };
 

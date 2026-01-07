@@ -262,7 +262,11 @@ let previousScore = 50;
 // Start Server ONLY after DB is ready
 const PORT = process.env.PORT || 3002;
 
-initSchema().then(() => {
+initSchema().then((success) => {
+    if (!success) {
+        console.error('[Server] Failed to initialize database schema. Exiting...');
+        process.exit(1);
+    }
     console.log('[Server] Database initialized. Starting Loops...');
 
     // Broadcast Loop (Every 2 seconds)
