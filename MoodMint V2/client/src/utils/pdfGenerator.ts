@@ -152,7 +152,7 @@ export const generatePostStreamReport = async (data: ReportData) => {
     // --- FOOTER ---
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184); // Slate-400
-    doc.text("Powered by MoodMint Analysis Engine", pageWidth / 2, pageHeight - 10, { align: 'center' });
+    doc.text("Powered by MoodMint Analysis Engine | Support: makizenin893@gmail.com", pageWidth / 2, pageHeight - 10, { align: 'center' });
 
     doc.save(`MoodMint_Report_${data.date.replace(/ /g, '_')}.pdf`);
 };

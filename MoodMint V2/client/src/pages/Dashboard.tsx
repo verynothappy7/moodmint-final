@@ -120,22 +120,7 @@ export const Dashboard = () => {
                             <p className="text-slate-500 dark:text-slate-400 text-sm">Real-time session</p>
                         </div>
                         <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
-                            <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
-                                {[
-                                    { label: '1m', value: '1m' },
-                                    { label: '5m', value: '5m' },
-                                    { label: '15m', value: '15m' },
-                                    { label: '1H', value: '1h' },
-                                ].map((opt) => (
-                                    <button
-                                        key={opt.label}
-                                        onClick={() => handleTimeframeClick(opt.label, opt.value)}
-                                        className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${opt.label === '1H' && !user?.is_premium ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-500' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm'}`}
-                                    >
-                                        {opt.label} {opt.label === '1H' && !user?.is_premium && <span>🔒</span>}
-                                    </button>
-                                ))}
-                            </div>
+                            <span className="text-xs font-bold text-slate-400 px-2">Live Session</span>
                         </div>
                     </div>
                     <div className="h-64 w-full">

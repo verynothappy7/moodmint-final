@@ -17,7 +17,9 @@ export const ProtectedRoute = () => {
     }
 
     if (!user) {
-        return <Navigate to="/" replace />;
+        // [Verified Redirect] User requested auto-redirect to Twitch if not logged in
+        window.location.href = `${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/auth/twitch`;
+        return null;
     }
 
     return <Outlet />;
