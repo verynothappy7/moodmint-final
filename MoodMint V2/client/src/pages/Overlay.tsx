@@ -233,10 +233,6 @@ export const Overlay = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-transparent overflow-hidden font-sans relative">
-            {/* Test Bench Panels */}
-            <MoodGraph data={graphData} />
-            <ChatLog messages={chatMessages || []} />
-
             {/* Dynamic Watermark - Hides when shattered */}
             <Watermark visible={!isShattered} />
 
@@ -257,20 +253,6 @@ export const Overlay = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
-
-            {/* Test Trigger (Dev Only - ALWAYS VISIBLE FOR VERIFICATION) */}
-            <div className="fixed bottom-4 left-4 z-[9999] opacity-0 hover:opacity-50 transition-opacity">
-                <button
-                    onClick={() => {
-                        console.log("Manual Shatter Triggered");
-                        setIsShattered(true);
-                        setTimeout(() => setIsShattered(false), 4000);
-                    }}
-                    className="bg-red-600 text-white font-bold text-xs px-2 py-1 rounded"
-                >
-                    TEST
-                </button>
-            </div>
         </div>
     );
 };

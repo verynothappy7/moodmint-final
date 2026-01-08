@@ -133,7 +133,7 @@ export const Dashboard = () => {
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid strokeDasharray="5 5" vertical={false} stroke="#e2e8f0" strokeOpacity={0.5} />
-                                <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
+                                <XAxis dataKey="time" hide />
                                 <YAxis hide domain={[0, 100]} />
                                 <Tooltip
                                     contentStyle={{
