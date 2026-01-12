@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Radio, CheckCircle, Activity, Shield, LineChart, HelpCircle, Play } from 'lucide-react';
+import { Save, Radio, CheckCircle, Activity, Shield, LineChart, HelpCircle, Play, Crown } from 'lucide-react';
 import { useSocket } from '../context/SocketContext';
 
 const InfoTooltip = ({ text }: { text: string }) => (
@@ -13,7 +13,7 @@ const InfoTooltip = ({ text }: { text: string }) => (
 );
 
 export const Settings = () => {
-    const { settings, updateSettings, triggerTestSequence } = useSocket();
+    const { settings, updateSettings, triggerTestSequence, user } = useSocket();
 
     const [localSettings, setLocalSettings] = useState(settings);
     const [isConnected, setIsConnected] = useState(!!settings.accessToken);
@@ -102,6 +102,44 @@ export const Settings = () => {
                         <p className="text-xs text-slate-400 dark:text-slate-500">
                             You will be redirected to Twitch to authorize MoodMint.
                         </p>
+                    )}
+                </div>
+            </section>
+
+            {/* Subscription Status */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 transition-colors duration-300">
+                <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-900/30">
+                    <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-lg">
+                        <Crown className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-900 dark:text-white">Subscription</h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Manage your billing and plan details.</p>
+                    </div>
+                    <div className={`ml-auto px-3 py-1 rounded-full text-xs font-bold border ${user?.is_premium ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600'}`}>
+                        {user?.is_premium ? 'PRO PLAN' : 'FREE PLAN'}
+                    </div>
+                </div>
+                <div className="p-6 flex items-center justify-between">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                        {user?.is_premium
+                            ? "You are currently on the Pro Plan. Thank you for supporting MoodMint!"
+                            : "Upgrade to Pro to unlock unlimited customization and support."}
+                    </p>
+
+                    {user?.is_premium ? (
+                        <a
+                            href="https://checkout.dodopayments.com/portal"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg font-bold text-sm transition-colors"
+                        >
+                            Manage Subscription
+                        </a>
+                    ) : (
+                        <a href="/pricing" className="flex items-center gap-2 px-4 py-2 bg-mint-500 hover:bg-mint-600 text-white rounded-lg font-bold text-sm transition-colors shadow-lg shadow-mint-500/20">
+                            Upgrade Now
+                        </a>
                     )}
                 </div>
             </section>

@@ -49,6 +49,7 @@ import { createStripeWebhook } from './webhooks/stripe';
 import { database, initSchema } from './db/database';
 
 // [DODO WEBHOOK] Import the Dodo SDK
+// @ts-ignore
 import { Webhooks } from "@dodopayments/express";
 
 // 4. Webhooks (RAW BODY REQUIRED)
@@ -60,16 +61,18 @@ app.post(
     "/api/webhooks/dodo",
     Webhooks({
         webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY!,
-        onPayload: async (payload) => {
+        onPayload: async (payload: any) => {
             console.log("[Dodo] Received Event:", payload.type);
 
-            const { data, type } = payload;
+            // [RICK FIX] Cast to any to bypass strict SDK types that miss properties like 'customer'
+            const type = payload.type as string;
+            const data = payload.data as any;
 
             // 1. HANDLE NEW TRIALS & SUBSCRIPTIONS
             if (type === "subscription.created" || type === "subscription.updated") {
                 const email = data.customer.email;
-                const status = data.status; // 'active', 'trialing', 'past_due'
-                const expiryDate = new Date(data.next_billing_date);
+                const status = data.status as string;
+                const expiryDate = data.next_billing_date ? new Date(data.next_billing_date) : new Date();
 
                 // Dodo status: 'trialing' means they are in the 7-day free window.
                 // 'active' means they paid.
@@ -80,6 +83,16 @@ app.post(
 
                 // Update Database
                 await database.updateUserSubscription(email, status, expiryDate.toISOString(), isPremium);
+            }
+
+            // [NEW] HANDLE CANCELLATION (The Breakup)
+            if (type === "subscription.cancelled") {
+                const email = data.customer.email;
+                // Fix potential null date
+                const nextBilling = data.next_billing_date ? new Date(data.next_billing_date) : new Date();
+                console.log(`[Dodo] 💔 User ${email} cancelled.`);
+                // Mark as cancelled, but keep expiryDate (they finish their month)
+                await database.updateUserSubscription(email, 'cancelled', nextBilling.toISOString(), true);
             }
 
             // 2. HANDLE SUCCESSFUL PAYMENTS (Renewals)
