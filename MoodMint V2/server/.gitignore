@@ -3,3 +3,8 @@ dist
 .env
 .DS_Store
 coverage
+
+# Database
+*.db
+*.db-wal
+*.db-shm
