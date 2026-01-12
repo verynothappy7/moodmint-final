@@ -62,7 +62,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose, fea
 
                         <div className="flex flex-col gap-4">
                             <a
-                                href="https://buy.stripe.com/test_placeholder" // Placeholder Stripe Link
+                                href="https://dodo.pe/2f0xh309myz"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-full py-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-center transition-all transform hover:scale-[1.02] shadow-lg"

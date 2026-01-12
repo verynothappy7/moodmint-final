@@ -48,9 +48,55 @@ app.use(cors());
 import { createStripeWebhook } from './webhooks/stripe';
 import { database, initSchema } from './db/database';
 
+// [DODO WEBHOOK] Import the Dodo SDK
+import { Webhooks } from "@dodopayments/express";
+
 // 4. Webhooks (RAW BODY REQUIRED)
 // Mount this BEFORE body parsers!
 app.use('/api/webhooks/stripe', createStripeWebhook(database));
+
+// [DODO WEBHOOK] The "Doorbell" Route
+app.post(
+    "/api/webhooks/dodo",
+    Webhooks({
+        webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY!,
+        onPayload: async (payload) => {
+            console.log("[Dodo] Received Event:", payload.type);
+
+            const { data, type } = payload;
+
+            // 1. HANDLE NEW TRIALS & SUBSCRIPTIONS
+            if (type === "subscription.created" || type === "subscription.updated") {
+                const email = data.customer.email;
+                const status = data.status; // 'active', 'trialing', 'past_due'
+                const expiryDate = new Date(data.next_billing_date);
+
+                // Dodo status: 'trialing' means they are in the 7-day free window.
+                // 'active' means they paid.
+                // In both cases, we give premium access.
+                const isPremium = (status === 'active' || status === 'trialing');
+
+                console.log(`[Dodo] Updating User: ${email} -> Status: ${status} -> Premium: ${isPremium}`);
+
+                // Update Database
+                await database.updateUserSubscription(email, status, expiryDate.toISOString(), isPremium);
+            }
+
+            // 2. HANDLE SUCCESSFUL PAYMENTS (Renewals)
+            if (type === "payment.succeeded") {
+                // Usually accompanies a subscription update, but good to have as backup
+                console.log(`[Dodo] Payment Succeeded for ${data.customer.email}`);
+            }
+
+            // 3. HANDLE FAILURES
+            if (type === "payment.failed") {
+                console.log(`[Dodo] Payment Failed for ${data.customer.email}`);
+                // Revoke access
+                await database.updateUserSubscription(data.customer.email, 'past_due', new Date().toISOString(), false);
+            }
+        },
+    })
+);
 
 // 5. Body Parsers (For all other JSON routes)
 // IMPORTANT: This consumes the stream, so it must be AFTER webhooks
@@ -84,8 +130,10 @@ app.get('/auth/twitch/callback', async (req, res) => {
                     if (userData.data && userData.data.length > 0) {
                         const user = userData.data[0];
                         console.log(`[Auth] User Identified: ${user.login} (${user.id})`);
-                        // ASYNC DB CALL
-                        await database.upsertUser(user.id, user.login);
+                        console.log(`[Auth] Email Captured: ${user.email}`); // Should be present with user:read:email scope
+
+                        // ASYNC DB CALL - [RICK UPDATE] Save Email for Payment Matching
+                        await database.upsertUser(user.id, user.login, user.email);
                     }
                 }
 

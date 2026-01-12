@@ -51,9 +51,12 @@ export const initSchema = async (): Promise<boolean> => {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 twitch_id TEXT UNIQUE NOT NULL,
                 username TEXT NOT NULL,
+                email TEXT,  -- Added for Payment Matching
                 is_premium INTEGER DEFAULT 0,
                 created_at INTEGER,
-                plan_tier TEXT DEFAULT 'FREE'
+                plan_tier TEXT DEFAULT 'FREE',
+                subscription_status TEXT, -- 'trialing', 'active', 'past_due'
+                expiry_date TEXT -- ISO String
             )
         `);
 
@@ -161,15 +164,27 @@ export const database = {
         }));
     },
 
-    upsertUser: async (twitchId: string, username: string) => {
-        // LibSQL doesn't support 'ON CONFLICT DO UPDATE' in exactly the same way across all drivers/backends equally smoothly?
-        // Actually SQLite standard supports it.
+    upsertUser: async (twitchId: string, username: string, email?: string) => {
         await db.execute({
-            sql: `INSERT INTO users (twitch_id, username, is_premium, plan_tier, created_at)
-                  VALUES (?, ?, 0, 'FREE', ?)
-                  ON CONFLICT(twitch_id) DO UPDATE SET username=excluded.username`,
-            args: [twitchId, username, Date.now()]
+            sql: `INSERT INTO users (twitch_id, username, email, is_premium, plan_tier, created_at)
+                  VALUES (?, ?, ?, 0, 'FREE', ?)
+                  ON CONFLICT(twitch_id) DO UPDATE SET 
+                    username=excluded.username,
+                    email=COALESCE(excluded.email, users.email)`, // Only update email if provided
+            args: [twitchId, username, email || null, Date.now()]
         });
+    },
+
+    updateUserSubscription: async (email: string, status: string, expiryDate: string, isPremium: boolean) => {
+        try {
+            const result = await db.execute({
+                sql: `UPDATE users SET subscription_status = ?, expiry_date = ?, is_premium = ?, plan_tier = ? WHERE email = ?`,
+                args: [status, expiryDate, isPremium ? 1 : 0, isPremium ? 'PRO' : 'FREE', email]
+            });
+            console.log(`[Database] Subscription Updated for ${email}. Changes: ${result.rowsAffected}`);
+        } catch (e) {
+            console.error('[Database] Subscription Update Fail:', e);
+        }
     },
 
     getUser: async (twitchId: string) => {

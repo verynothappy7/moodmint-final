@@ -9,6 +9,7 @@
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
         "baseUrl": ".",
+        "moduleResolution": "node16",
         "paths": {
             "@shared/*": [
                 "../shared/*"

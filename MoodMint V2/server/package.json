@@ -8,6 +8,7 @@
         "build": "tsc"
     },
     "dependencies": {
+        "@dodopayments/express": "^0.2.6",
         "@libsql/client": "^0.15.15",
         "better-sqlite3": "^12.5.0",
         "cors": "^2.8.5",
@@ -26,7 +27,7 @@
         "@types/express": "^4.17.21",
         "@types/express-rate-limit": "^6.0.0",
         "@types/helmet": "^0.0.48",
-        "@types/node": "^20.11.19",
+        "@types/node": "^20.19.28",
         "@types/tmi.js": "^1.8.6",
         "ts-node-dev": "^2.0.0",
         "tsconfig-paths": "^4.2.0",

@@ -56,7 +56,7 @@ export const Pricing = () => {
                         </div>
 
                         <a
-                            href="https://buy.stripe.com/test_placeholder"
+                            href="https://dodo.pe/2f0xh309myz"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block w-full py-4 px-6 text-center rounded-xl bg-mint-500 text-white font-bold hover:bg-mint-400 hover:scale-105 transition-all shadow-lg shadow-mint-500/25 mb-8"
@@ -87,7 +87,7 @@ export const Pricing = () => {
                         {/* Duplicate paragraph removed from here */}
 
                         <a
-                            href="https://buy.stripe.com/test_partner_link"
+                            href="https://dodo.pe/2f0xh309myz"
                             className="block w-full py-4 px-6 text-center rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition-all flex items-center justify-center gap-2 mb-8"
                         >
                             <Crown size={18} className="text-yellow-500 dark:text-yellow-600" />
