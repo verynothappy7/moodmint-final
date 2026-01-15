@@ -27,17 +27,15 @@ function App() {
                         <Route path="/pricing" element={<Pricing />} />
                     </Route>
 
-                    {/* FORCE EXPOSE DASHBOARD FOR USER VERIFICATION */}
-                    <Route element={<DashboardLayout />}>
-                        <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/analytics" element={<Analytics />} />
-                    </Route>
+
 
                     {/* Protected Dashboard Routes - Replaced with Guard */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="/home" element={<Home />} />
                         <Route path="/overlay" element={<Overlay />} />
                         <Route element={<DashboardLayout />}>
+                            <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="/analytics" element={<Analytics />} />
                             <Route path="/analytics/moments" element={<AllMoments />} />
                             <Route path="/analytics/donations" element={<AllDonations />} />
                             <Route path="/analytics/chatters" element={<AllChatters />} />

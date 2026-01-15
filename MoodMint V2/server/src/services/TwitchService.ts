@@ -1,14 +1,14 @@
 import tmi from 'tmi.js';
-import { SentimentEngine } from '../analysis/SentimentEngine';
+import { SmartSentimentEngine } from '../analysis/SmartSentimentEngine';
 import { database } from '../db/database';
 
 export class TwitchService {
     private client: tmi.Client;
-    private engine: SentimentEngine;
+    private engine: SmartSentimentEngine;
     private accessToken: string | null = null;
     private broadcasterId: string = 'mock_broadcaster_id';
 
-    constructor(engine: SentimentEngine) {
+    constructor(engine: SmartSentimentEngine) {
         this.engine = engine;
         // TMI Client (Chat) - Initialized but not connected until we know the channel
         this.client = new tmi.Client({

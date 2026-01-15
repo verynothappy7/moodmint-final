@@ -90,7 +90,7 @@ export const DashboardLayout = () => {
 
                     {/* TODO: Update this email address before full launch */}
                     <a
-                        href="mailto:support@moodmint.com?subject=Beta%20Bug%20Report"
+                        href="mailto:makizenin893@gmail.com?subject=Beta%20Bug%20Report"
                         className="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-900/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors mt-auto"
                     >
                         <Bug className="w-5 h-5" />

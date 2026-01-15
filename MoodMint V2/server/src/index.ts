@@ -12,7 +12,7 @@ dotenv.config();
 
 const TOKEN_PATH = path.join(__dirname, 'tokens.json');
 
-import { SentimentEngine } from './analysis/SentimentEngine';
+import { SmartSentimentEngine } from './analysis/SmartSentimentEngine';
 import { TwitchService } from './services/TwitchService';
 import { MoodUpdate, InterventionAlert } from '@shared/socket-events';
 import { TwitchAuth } from './auth/TwitchAuth';
@@ -298,7 +298,7 @@ io.on('connection', (socket) => {
 import { PredictionStrategist } from './analysis/PredictionStrategist';
 
 // Initialize Systems
-const sentimentEngine = new SentimentEngine();
+const sentimentEngine = new SmartSentimentEngine();
 const twitchService = new TwitchService(sentimentEngine);
 const predictionStrategist = new PredictionStrategist();
 
