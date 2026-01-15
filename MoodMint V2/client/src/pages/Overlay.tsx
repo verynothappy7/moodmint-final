@@ -100,8 +100,8 @@ const Watermark = ({ visible }: { visible: boolean }) => (
     >
         {/* Mock QR Code (CSS only for now) */}
         <div className="bg-white p-1 rounded mb-2 shadow-[0_0_15px_rgba(16,185,129,0.4)]">
-            <div className="w-16 h-16 bg-slate-900 flex items-center justify-center">
-                <span className="text-xs text-emerald-500 font-bold">GET APP</span>
+            <div className="w-16 h-16 bg-slate-900 flex items-center justify-center overflow-hidden">
+                <img src="/logo-m.png" alt="MoodMint Logo" className="w-full h-full object-cover" />
             </div>
         </div>
 

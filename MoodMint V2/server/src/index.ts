@@ -252,7 +252,7 @@ const io = new Server(httpServer, {
         origin: [
             "http://localhost:5173",                  // Vite Local
             "http://localhost:3000",                  // Next.js Local
-            "https://moodmint-app.netlify.app",       // User's example
+            "https://moodmint.netlify.app",           // New Production URL
             process.env.CLIENT_URL || "https://moodmint.netlify.app" // Dynamic Env Var
         ],
         methods: ["GET", "POST"],
