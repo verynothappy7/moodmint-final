@@ -170,37 +170,43 @@ app.get('/auth/twitch/callback', async (req, res) => {
 // API Routes
 app.get('/api/me', async (req, res) => {
     try {
-        return res.status(401).json({ error: 'Not Connected (No Token Found)' });
-    }
+        // [DB PERSISTENCE] Get Token from Database (Broadcaster)
+        // Note: For /me, we ideally need to know WHO is asking. 
+        // In this single-tenant prototype, we assume the 'Owner' is the one in the DB with a token.
+        const token = await database.getLatestBroadcasterToken();
 
-            const userRes = await fetch('https://api.twitch.tv/helix/users', {
-        headers: {
-            'Authorization': `Bearer ${token}`,
-            'Client-Id': process.env.TWITCH_CLIENT_ID || ''
+        if (!token) {
+            return res.status(401).json({ error: 'Not Connected (No Token Found)' });
         }
-    });
 
-    if (!userRes.ok) return res.status(401).json({ error: 'Invalid Token' });
+        const userRes = await fetch('https://api.twitch.tv/helix/users', {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Client-Id': process.env.TWITCH_CLIENT_ID || ''
+            }
+        });
 
-    const userData = await userRes.json();
-    const twitchUser = userData.data[0];
+        if (!userRes.ok) return res.status(401).json({ error: 'Invalid Token' });
 
-    // Get SaaS State from DB (ASYNC)
-    const dbUser = (await database.getUser(twitchUser.id)) as unknown as DbUser | undefined;
+        const userData = await userRes.json();
+        const twitchUser = userData.data[0];
 
-    res.json({
-        twitch_id: twitchUser.id,
-        display_name: twitchUser.display_name,
-        profile_image_url: twitchUser.profile_image_url,
-        is_premium: dbUser ? (dbUser.is_premium === 1) : false,
-        plan_tier: dbUser?.plan_tier || 'FREE'
-    });
+        // Get SaaS State from DB (ASYNC)
+        const dbUser = (await database.getUser(twitchUser.id)) as unknown as DbUser | undefined;
 
-} catch (err) {
-    console.error('[API] Failed to fetch /api/me:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-}
-    });
+        res.json({
+            twitch_id: twitchUser.id,
+            display_name: twitchUser.display_name,
+            profile_image_url: twitchUser.profile_image_url,
+            is_premium: dbUser ? (dbUser.is_premium === 1) : false,
+            plan_tier: dbUser?.plan_tier || 'FREE'
+        });
+
+    } catch (err) {
+        console.error('[API] Failed to fetch /api/me:', err);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
 
 app.get('/api/moods/history', async (req, res) => {
     try {
@@ -325,7 +331,7 @@ let previousScore = 50;
 // Start Server ONLY after DB is ready
 const PORT = process.env.PORT || 3002;
 
-initSchema().then((success) => {
+initSchema().then(async (success) => {
     if (!success) {
         console.error('[Server] Failed to initialize database schema. Exiting...');
         process.exit(1);
