@@ -131,7 +131,15 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
             }
 
             try {
-                const res = await fetch(`${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/api/me`);
+                // Get token from updated settings or local storage
+                const tokenToUse = urlToken || storedToken || settings.accessToken;
+
+                const res = await fetch(`${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/api/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${tokenToUse}`
+                    }
+                });
+
                 if (res.ok) {
                     const userData = await res.json();
                     setUser(userData);

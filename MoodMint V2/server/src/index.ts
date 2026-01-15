@@ -170,10 +170,18 @@ app.get('/auth/twitch/callback', async (req, res) => {
 // API Routes
 app.get('/api/me', async (req, res) => {
     try {
-        // [DB PERSISTENCE] Get Token from Database (Broadcaster)
-        // Note: For /me, we ideally need to know WHO is asking. 
-        // In this single-tenant prototype, we assume the 'Owner' is the one in the DB with a token.
-        const token = await database.getLatestBroadcasterToken();
+        let token = null;
+
+        // 1. Check Headers (Immediate Session)
+        const authHeader = req.headers.authorization;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            token = authHeader.substring(7);
+        }
+
+        // 2. Fallback to Database (Persistence/Amnesia Fix)
+        if (!token) {
+            token = await database.getLatestBroadcasterToken();
+        }
 
         if (!token) {
             return res.status(401).json({ error: 'Not Connected (No Token Found)' });
