@@ -85,6 +85,15 @@ export const initSchema = async (): Promise<boolean> => {
             )
         `);
 
+        await db.execute(`
+            CREATE TABLE IF NOT EXISTS waiting_list (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT UNIQUE NOT NULL,
+                timestamp INTEGER NOT NULL,
+                status TEXT DEFAULT 'pending'
+            )
+        `);
+
         console.log('[Database] Schema initialized successfully.');
         return true;
     } catch (e) {
@@ -251,6 +260,24 @@ export const database = {
         } catch (e) {
             console.error('[Database] Failed to fetch broadcast token:', e);
             return null;
+        }
+    },
+
+    // [WAITLIST] Internal storage for leads
+    addWaitlistUser: async (email: string) => {
+        try {
+            await db.execute({
+                sql: `INSERT INTO waiting_list (email, timestamp) VALUES (?, ?)`,
+                args: [email, Date.now()]
+            });
+            console.log(`[Database] Waitlist entry added: ${email}`);
+
+            // Get position
+            const count = await db.execute("SELECT COUNT(*) as count FROM waiting_list");
+            return Number(count.rows[0].count);
+        } catch (e) {
+            console.error('[Database] Waitlist error:', e);
+            throw e;
         }
     }
 };
