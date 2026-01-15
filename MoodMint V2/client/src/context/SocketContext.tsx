@@ -76,8 +76,11 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         // [RICK PROTOCOL] Hydrate Identity
         const fetchIdentity = async () => {
             // [RICK PROTOCOL] Check for Token in URL (Stranded Astronaut Fix)
+            // [RICK PROTOCOL] Check for Token in URL (Stranded Astronaut Fix)
             const params = new URLSearchParams(window.location.search);
             const urlToken = params.get('token');
+            const storedToken = localStorage.getItem('twitch_token'); // Lifting up
+
             if (urlToken) {
                 console.log('[Auth] Token seized from URL:', urlToken);
                 localStorage.setItem('twitch_token', urlToken);
@@ -86,7 +89,6 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
                 window.history.replaceState({}, document.title, window.location.pathname);
             } else {
                 // Check LocalStorage
-                const storedToken = localStorage.getItem('twitch_token');
                 if (storedToken) {
                     setSettings(prev => ({ ...prev, accessToken: storedToken }));
                 }
