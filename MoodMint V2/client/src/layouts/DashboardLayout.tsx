@@ -28,6 +28,7 @@ export const DashboardLayout = () => {
                         <span className="text-[10px] text-mint-600 dark:text-mint-400 italic font-medium leading-none mt-0.5">
                             beta
                         </span>
+
                     </div>
                 </div>
                 <nav className="flex-1 p-4 flex flex-col gap-1">
