@@ -107,8 +107,8 @@ const Watermark = ({ visible }: { visible: boolean }) => (
 
         <div className="flex flex-col items-center">
             <span className="text-[10px] uppercase tracking-[0.2em] text-white/60 font-bold">Powered By</span>
-            <span className="text-lg font-black tracking-tighter text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.8)]">
-                mood.mint
+            <span className="text-sm font-black tracking-tight text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.8)]">
+                moodmint.netlify.app
             </span>
         </div>
     </motion.div>
