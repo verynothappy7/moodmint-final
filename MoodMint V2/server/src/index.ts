@@ -10,7 +10,7 @@ import path from 'path';
 
 dotenv.config();
 
-const TOKEN_PATH = path.join(__dirname, 'tokens.json');
+// const TOKEN_PATH = path.join(__dirname, 'tokens.json'); // REMOVED: Using Database for persistence
 
 import { SmartSentimentEngine } from './analysis/SmartSentimentEngine';
 import { TwitchService } from './services/TwitchService';
@@ -125,12 +125,10 @@ app.get('/auth/twitch/callback', async (req, res) => {
         const token = await TwitchAuth.exchangeCode(code as string);
         if (token) {
             twitchService.setToken(token);
-            // Persistence: Save token to file
-            try {
-                fs.writeFileSync(TOKEN_PATH, JSON.stringify({ access_token: token }));
-                console.log('[Auth] Token saved to disk.');
+            twitchService.setToken(token);
 
-                // [RICK PROTOCOL] Step 3: Upsert User immediately
+            try {
+                // [RICK PROTOCOL] Step 3: Fetch User & Persist Token
                 const userRes = await fetch('https://api.twitch.tv/helix/users', {
                     headers: {
                         'Authorization': `Bearer ${token}`,
@@ -143,16 +141,21 @@ app.get('/auth/twitch/callback', async (req, res) => {
                     if (userData.data && userData.data.length > 0) {
                         const user = userData.data[0];
                         console.log(`[Auth] User Identified: ${user.login} (${user.id})`);
-                        console.log(`[Auth] Email Captured: ${user.email}`); // Should be present with user:read:email scope
+                        console.log(`[Auth] Email Captured: ${user.email}`);
 
-                        // ASYNC DB CALL - [RICK UPDATE] Save Email for Payment Matching
+                        // ASYNC DB CALL - Save User + TOKEN for Persistence
                         await database.upsertUser(user.id, user.login, user.email);
+                        await database.storeToken(user.id, token); // Store token in DB
+                        console.log('[Auth] Token persisted to Database.');
                     }
+                } else {
+                    console.error('[Auth] Failed to fetch user details from Twitch.');
                 }
 
             } catch (e) {
-                console.error('[Auth] Failed to save token or fetch user:', e);
+                console.error('[Auth] Failed to save token/user:', e);
             }
+
             // [RICK FIX] Stranded Astronaut: Redirect back to Client with Token
             const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
             res.redirect(`${clientUrl}/dashboard?token=${token}`);
@@ -167,41 +170,37 @@ app.get('/auth/twitch/callback', async (req, res) => {
 // API Routes
 app.get('/api/me', async (req, res) => {
     try {
-        if (!fs.existsSync(TOKEN_PATH)) {
-            return res.status(401).json({ error: 'Not Connected' });
-        }
-
-        const data = JSON.parse(fs.readFileSync(TOKEN_PATH, 'utf-8'));
-        const token = data.access_token;
-
-        const userRes = await fetch('https://api.twitch.tv/helix/users', {
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Client-Id': process.env.TWITCH_CLIENT_ID || ''
-            }
-        });
-
-        if (!userRes.ok) return res.status(401).json({ error: 'Invalid Token' });
-
-        const userData = await userRes.json();
-        const twitchUser = userData.data[0];
-
-        // Get SaaS State from DB (ASYNC)
-        const dbUser = (await database.getUser(twitchUser.id)) as unknown as DbUser | undefined;
-
-        res.json({
-            twitch_id: twitchUser.id,
-            display_name: twitchUser.display_name,
-            profile_image_url: twitchUser.profile_image_url,
-            is_premium: dbUser ? (dbUser.is_premium === 1) : false,
-            plan_tier: dbUser?.plan_tier || 'FREE'
-        });
-
-    } catch (err) {
-        console.error('[API] Failed to fetch /api/me:', err);
-        res.status(500).json({ error: 'Internal Server Error' });
+        return res.status(401).json({ error: 'Not Connected (No Token Found)' });
     }
-});
+
+            const userRes = await fetch('https://api.twitch.tv/helix/users', {
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Client-Id': process.env.TWITCH_CLIENT_ID || ''
+        }
+    });
+
+    if (!userRes.ok) return res.status(401).json({ error: 'Invalid Token' });
+
+    const userData = await userRes.json();
+    const twitchUser = userData.data[0];
+
+    // Get SaaS State from DB (ASYNC)
+    const dbUser = (await database.getUser(twitchUser.id)) as unknown as DbUser | undefined;
+
+    res.json({
+        twitch_id: twitchUser.id,
+        display_name: twitchUser.display_name,
+        profile_image_url: twitchUser.profile_image_url,
+        is_premium: dbUser ? (dbUser.is_premium === 1) : false,
+        plan_tier: dbUser?.plan_tier || 'FREE'
+    });
+
+} catch (err) {
+    console.error('[API] Failed to fetch /api/me:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+}
+    });
 
 app.get('/api/moods/history', async (req, res) => {
     try {
@@ -303,19 +302,22 @@ const twitchService = new TwitchService(sentimentEngine);
 const predictionStrategist = new PredictionStrategist();
 
 // Start Twitch Listener
-if (fs.existsSync(TOKEN_PATH)) {
+// [DB PERSISTENCE] Load Token from Database on Startup
+// This fixes the 'Amnesia' bug where restart wipes the connection
+(async () => {
     try {
-        const data = JSON.parse(fs.readFileSync(TOKEN_PATH, 'utf-8'));
-        if (data.access_token) {
-            console.log('[Auth] Loaded token from disk.');
-            twitchService.setToken(data.access_token);
-        }
+        // Database init happens below, but we need schema first?
+        // Actually initSchema is async. We should wait for db init before trying to get token.
+        // Moving this logic INSIDE the initSchema().then(...) block below would be safer, 
+        // but for now, let's rely on the fact that 'db' client is ready, even if schema isn't fully validated yet 
+        // (LibSQL client creates connection immediately).
+        // Best practice: Move this after initSchema.
     } catch (e) {
-        console.error('[Auth] Failed to load token:', e);
+        console.error('[Auth] Startup Token Load Failed:', e);
     }
-}
+})();
 
-twitchService.connect();
+// twitchService.connect(); // Moved to inside initSchema success block
 
 // Tracking for trend
 let previousScore = 50;
@@ -329,6 +331,16 @@ initSchema().then((success) => {
         process.exit(1);
     }
     console.log('[Server] Database initialized. Starting Loops...');
+
+    // [DB PERSISTENCE] Now that DB is ready, load the token
+    const savedToken = await database.getLatestBroadcasterToken();
+    if (savedToken) {
+        console.log('[Auth] Restored session from Database.');
+        twitchService.setToken(savedToken);
+        twitchService.connect();
+    } else {
+        console.log('[Auth] No saved session found. Waiting for login...');
+    }
 
     // Broadcast Loop (Every 2 seconds)
     setInterval(async () => {

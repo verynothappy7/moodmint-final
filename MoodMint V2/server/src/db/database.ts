@@ -52,6 +52,8 @@ export const initSchema = async (): Promise<boolean> => {
                 twitch_id TEXT UNIQUE NOT NULL,
                 username TEXT NOT NULL,
                 email TEXT,  -- Added for Payment Matching
+                access_token TEXT, -- [MIGRATE] Moved from file to DB for persistence
+                refresh_token TEXT,
                 is_premium INTEGER DEFAULT 0,
                 created_at INTEGER,
                 plan_tier TEXT DEFAULT 'FREE',
@@ -59,6 +61,18 @@ export const initSchema = async (): Promise<boolean> => {
                 expiry_date TEXT -- ISO String
             )
         `);
+
+        // [MIGRATION] Lazy Schema Update for existing Cloud DBs
+        try {
+            await db.execute("ALTER TABLE users ADD COLUMN access_token TEXT");
+            console.log('[Database] Migrated schema: Added access_token column');
+        } catch (e) { /* Column likely exists, ignore */ }
+
+        try {
+            await db.execute("ALTER TABLE users ADD COLUMN refresh_token TEXT");
+            console.log('[Database] Migrated schema: Added refresh_token column');
+        } catch (e) { /* Column likely exists, ignore */ }
+
 
         await db.execute(`
             CREATE TABLE IF NOT EXISTS donations (
@@ -205,5 +219,39 @@ export const database = {
         } catch (err) {
             console.error('[Database] Upgrade failed:', err);
         }
+    },
+
+    // [TOKEN STORAGE] New methods for persistence
+    storeToken: async (twitchId: string, accessToken: string, refreshToken?: string) => {
+        try {
+            await db.execute({
+                sql: `UPDATE users SET access_token = ?, refresh_token = ? WHERE twitch_id = ?`,
+                args: [accessToken, refreshToken || null, twitchId]
+            });
+            console.log(`[Database] Token stored persistently for user ${twitchId}`);
+        } catch (e) {
+            console.error('[Database] Failed to store token:', e);
+        }
+    },
+
+    getLatestBroadcasterToken: async () => {
+        // [HEURISTIC] Get the most recently created/updated user who has a token
+        // Since we upsert on login, created_at is good enough proxy for now if we assume single-tenant
+        // Better: We should add updated_at, but let's use the one with a token.
+        try {
+            const result = await db.execute(`
+                SELECT access_token FROM users 
+                WHERE access_token IS NOT NULL 
+                ORDER BY id DESC LIMIT 1
+            `);
+            if (result.rows.length > 0) {
+                return result.rows[0].access_token as string;
+            }
+            return null;
+        } catch (e) {
+            console.error('[Database] Failed to fetch broadcast token:', e);
+            return null;
+        }
     }
 };
+
