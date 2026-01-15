@@ -9,8 +9,8 @@ export default function WaitlistForm() {
     const [error, setError] = useState('');
 
     // Waitlister.me Configuration
-    const WAITLIST_KEY = '-hAIQKCYmCXS2';
-    const API_URL = `https://waitlister.me/api/v1/waitlist/${WAITLIST_KEY}/sign-up`;
+    // [RICK PROXY] We now route through our own server to avoid CORS/Browser blocks
+    const API_URL = `${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/api/waitlist`;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

@@ -60,7 +60,7 @@ app.use('/api/webhooks/stripe', createStripeWebhook(database));
 app.post(
     "/api/webhooks/dodo",
     Webhooks({
-        webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY!,
+        webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY || 'wh_local_test_123',
         onPayload: async (payload: any) => {
             console.log("[Dodo] Received Event:", payload.type);
 
@@ -164,6 +164,38 @@ app.get('/auth/twitch/callback', async (req, res) => {
         }
     } else {
         res.status(400).send("No Code");
+    }
+});
+
+// [WAITLIST PROXY] Bypass CORS and API Key exposure
+app.post('/api/waitlist', async (req, res) => {
+    const { email } = req.body;
+    const WAITLIST_KEY = '-hAIQKCYmCXS2';
+    // Note: If an API Key is required, it should be process.env.WAITLIST_API_KEY
+    // For now we try purely with the public endpoint structure
+    const API_URL = `https://waitlister.me/api/v1/waitlist/${WAITLIST_KEY}/sign-up`;
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                // 'X-Api-Key': process.env.WAITLISTER_API_KEY // If user provides one later
+            },
+            body: JSON.stringify({ email })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            res.json(data);
+        } else {
+            console.error('[Waitlist] Upstream Error:', data);
+            res.status(response.status).json({ error: data.error || 'Waitlist provider rejected request' });
+        }
+    } catch (error) {
+        console.error('[Waitlist] Proxy Error:', error);
+        res.status(500).json({ error: 'Internal Server Proxy Error' });
     }
 });
 

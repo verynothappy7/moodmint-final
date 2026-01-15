@@ -77,6 +77,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
         const fetchIdentity = async () => {
             // [RICK PROTOCOL] Check for Token in URL (Stranded Astronaut Fix)
             // [RICK PROTOCOL] Check for Token in URL (Stranded Astronaut Fix)
+            // [RICK PROTOCOL] Check for Token in URL (Stranded Astronaut Fix)
             const params = new URLSearchParams(window.location.search);
             const urlToken = params.get('token');
             const storedToken = localStorage.getItem('twitch_token'); // Lifting up
