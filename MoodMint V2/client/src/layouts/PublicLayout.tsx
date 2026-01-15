@@ -26,18 +26,20 @@ export const PublicLayout = () => {
 
                     {/* CTA */}
                     <div className="flex items-center gap-4">
+                        {/* [WAITLIST MODE] Login Hidden 
                         <a
                             href={`${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/auth/twitch`}
                             className="hidden md:block text-sm font-bold text-slate-700 dark:text-white hover:text-mint-500 dark:hover:text-mint-400 transition-colors"
                         >
                             Log In
                         </a>
-                        <a
-                            href={`${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/auth/twitch`}
+                        */}
+                        <button
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                             className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full text-sm font-bold hover:bg-mint-500 dark:hover:bg-mint-400 hover:text-white dark:hover:text-slate-900 transition-all transform hover:scale-105 shadow-xl flex items-center gap-2"
                         >
-                            Get Started <Zap className="w-4 h-4 fill-white dark:fill-slate-900" />
-                        </a>
+                            Join Beta <Zap className="w-4 h-4 fill-white dark:fill-slate-900" />
+                        </button>
                     </div>
                 </div>
             </nav>

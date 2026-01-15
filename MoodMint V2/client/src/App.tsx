@@ -16,6 +16,14 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { Home } from './pages/Home';
 import { Overlay } from './pages/Overlay';
 
+// [BACKDOOR] Component to bounce to Twitch Auth
+const AuthRedirect = () => {
+    React.useEffect(() => {
+        window.location.href = `${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/auth/twitch`;
+    }, []);
+    return <div className="p-10 text-center text-white">Redirecting to Twitch...</div>;
+};
+
 function App() {
     return (
         <SocketProvider>
@@ -25,6 +33,8 @@ function App() {
                     <Route element={<PublicLayout />}>
                         <Route path="/" element={<Landing />} />
                         <Route path="/pricing" element={<Pricing />} />
+                        {/* [BACKDOOR] Secret Login for Admin */}
+                        <Route path="/secret-login" element={<AuthRedirect />} />
                     </Route>
 
 
