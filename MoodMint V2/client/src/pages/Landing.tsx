@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { TrendingUp, Zap, BarChart3, Radio, Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LandingDemo } from '../components/LandingDemo';
+import WaitlistForm from '../components/WaitlistForm';
 
 export const Landing = () => {
     const authUrl = `${import.meta.env.VITE_SERVER_URL || 'http://localhost:3002'}/auth/twitch`;
@@ -45,6 +46,7 @@ export const Landing = () => {
                         </div>
 
                         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                            {/* [WAITLIST MODE] Login Disabled 
                             <a
                                 href={authUrl}
                                 className="w-full sm:w-auto px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full font-bold text-lg hover:bg-slate-800 dark:hover:bg-mint-400 hover:scale-105 transition-all shadow-xl flex items-center justify-center gap-2"
@@ -53,13 +55,20 @@ export const Landing = () => {
                                     <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h2.998L22.286 11.143V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
                                 </svg>
                                 Connect with Twitch
-                            </a>
+                            </a> 
+                            */}
+
+                            {/* Waitlist Form Insertion */}
+                            <WaitlistForm />
+
+                            {/* 
                             <Link
                                 to="/pricing"
                                 className="w-full sm:w-auto px-8 py-4 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-white/10 rounded-full font-bold text-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
                             >
                                 View Pricing
-                            </Link>
+                            </Link> 
+                            */}
                         </div>
                     </motion.div>
 
